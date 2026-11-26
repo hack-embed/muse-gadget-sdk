@@ -21,17 +21,17 @@ import subprocess
 import tempfile
 import unittest
 
-from host_cjson import cjson_source
+from host_cjson import cjson_dir, cjson_source, require_cjson
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
 
 ROOT = Path(__file__).resolve().parents[1]
-JSON = Path(os.environ.get("CJSON_SOURCE_DIR", ROOT / "managed_components/espressif__cjson/cJSON"))
+JSON = cjson_dir()
 
 
 class ProxyConsole(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if not (JSON / "cJSON.c").is_file():
-            raise unittest.SkipTest("cJSON sources missing; run idf.py build")
+        require_cjson(JSON)
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         folder = Path(cls.tmp.name)
@@ -95,7 +95,7 @@ int main(void) {
             cls.binaries.append(binary)
 
     def run_commands(self, binary, commands):
-        result = subprocess.run([str(binary)], input="".join("wifi_proxy=" + json.dumps(c) + "\n" for c in commands),
+        result = run_child([str(binary)], input="".join("wifi_proxy=" + json.dumps(c) + "\n" for c in commands),
                                 capture_output=True, text=True, timeout=3)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout.splitlines()

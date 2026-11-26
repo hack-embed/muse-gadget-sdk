@@ -22,6 +22,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / "components" / "noise_core"
@@ -50,7 +52,7 @@ def _psa_crypto_flags(cxx: list[str], tmp: Path) -> list[str]:
         flags = ["-lmbedcrypto"]
 
     probe = tmp / "psa_crypto_probe"
-    probe_proc = subprocess.run(
+    probe_proc = run_child(
         [
             *cxx,
             "-x",

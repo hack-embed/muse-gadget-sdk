@@ -24,6 +24,8 @@ import unittest
 from power_test_fixture import prepare_board_matrix
 from unittest.mock import patch
 
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
 SOURCE = Path(__file__).resolve().parents[1] / "tools/power/power_sweep.py"
 spec = importlib.util.spec_from_file_location("power_sweep", SOURCE)
 power = importlib.util.module_from_spec(spec)
@@ -1606,7 +1608,7 @@ class FirmwareProtocolIntegrationTests(unittest.TestCase):
                             str(root / "tests/power_test_harness.c"), "-o", str(binary)],
                            check=True, capture_output=True, text=True, timeout=30)
             script = list(setup) + [">" + command for command in commands]
-            process = subprocess.run([str(binary)], input="\n".join(script) + "\n",
+            process = run_child([str(binary)], input="\n".join(script) + "\n",
                                      capture_output=True, text=True, check=True, timeout=10)
             lines = process.stdout.splitlines()
             emitted = [power.strict_json_object(line[6:]) for line in lines]
@@ -1669,7 +1671,7 @@ class FirmwareProtocolIntegrationTests(unittest.TestCase):
                         "usb 1", "ptest.status", "ptest.results"]
             # The firmware fake uses the real console's '>' prefix.
             commands = [">" + line if line.startswith("ptest.") else line for line in commands]
-            process = subprocess.run([str(binary)], input="\n".join(commands) + "\n",
+            process = run_child([str(binary)], input="\n".join(commands) + "\n",
                                      capture_output=True, text=True, check=True, timeout=10)
         emitted = [power.json.loads(line[6:]) for line in process.stdout.splitlines()]
         initial, ack, live, firmware = emitted

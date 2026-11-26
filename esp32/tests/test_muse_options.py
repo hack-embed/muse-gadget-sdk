@@ -19,6 +19,7 @@ import shlex
 import subprocess
 import tempfile
 import unittest
+from host_cjson import cjson_dir, require_cjson
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,7 +30,7 @@ class MuseOptions(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.binary = Path(cls.tmp.name) / 'options'
-        json = Path(os.environ.get('CJSON_SOURCE_DIR', ROOT / 'managed_components/espressif__cjson/cJSON'))
+        json = require_cjson(cjson_dir())
         muse = ROOT / 'components/muse'
         flags = [*shlex.split(os.environ.get('CC', 'cc')), '-std=c11', '-g', '-O1',
                    '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',

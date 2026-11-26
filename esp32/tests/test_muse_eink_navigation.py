@@ -21,16 +21,16 @@ import subprocess
 import tempfile
 import unittest
 
+from host_freeink import freeink_dir
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class MuseEinkNavigationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        source = Path(os.environ.get("FREEINK_SOURCE_DIR", ROOT / "managed_components/freeink-sdk"))
+        source = freeink_dir()
         ui_root = source / "libs/ui/FreeInkUI"
-        if not (ui_root / "include/FreeInkApp.h").is_file():
-            raise AssertionError("Pinned FreeInk source missing: set FREEINK_SOURCE_DIR to its checkout")
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         out = Path(cls.temp.name)

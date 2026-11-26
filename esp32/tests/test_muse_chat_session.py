@@ -20,12 +20,10 @@ import subprocess
 import tempfile
 import unittest
 
-from host_cjson import cjson_source
+from host_cjson import cjson_dir, cjson_source
 
 ROOT = Path(__file__).resolve().parents[1]
-JSON = Path(os.environ.get(
-    'CJSON_SOURCE_DIR', ROOT / 'managed_components/espressif__cjson/cJSON'
-))
+JSON = cjson_dir()
 
 
 class ChatSession(unittest.TestCase):

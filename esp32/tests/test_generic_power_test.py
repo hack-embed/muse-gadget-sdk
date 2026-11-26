@@ -16,6 +16,10 @@ import tempfile
 import unittest
 from test_power_test import arm
 import test_power_test as core_tests
+
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
+
 ROOT = Path(__file__).resolve().parents[1]
 class GenericPowerTest(unittest.TestCase):
     @classmethod
@@ -46,7 +50,7 @@ class GenericPowerTest(unittest.TestCase):
         cls.addClassCleanup(core_tests.PowerTest.tearDownClass)
     def run_commands(self, *commands, profile="175c", target="generic"):
         binary = core_tests.PowerTest.binary if target == "watcher" else Path(self.tmp.name) / ("mosaico" if profile == "mosaico" else "generic")
-        proc = subprocess.run([str(binary), profile], input="\n".join(commands) + "\n",
+        proc = run_child([str(binary), profile], input="\n".join(commands) + "\n",
                               text=True, capture_output=True, timeout=3, check=True)
         self.assertEqual(proc.stderr, "")
         return [row for line in proc.stdout.splitlines() if line.startswith("PTEST ")

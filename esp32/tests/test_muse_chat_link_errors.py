@@ -19,7 +19,7 @@ import subprocess
 import tempfile
 import unittest
 
-from host_cjson import cjson_source
+from host_cjson import cjson_dir, cjson_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -361,7 +361,7 @@ int main(int argc,char **argv) {
         c = Path(cls.tmp.name) / 'chat.c'
         c.write_text(code)
         cls.binary = c.with_suffix('')
-        cjson = ROOT / 'managed_components/espressif__cjson/cJSON'
+        cjson = cjson_dir()
         compiled = subprocess.run([
             os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Wextra', '-Werror',
             '-I', str(cjson), '-I', str(ROOT / 'tests'), '-I', str(ROOT / 'components/muse'),

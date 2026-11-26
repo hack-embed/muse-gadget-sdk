@@ -29,6 +29,8 @@ import unittest
 from collections import deque
 from pathlib import Path
 
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
 ROOT = Path(__file__).resolve().parents[1]
 WW = ROOT / 'components/muse_wakeword'
 SANITIZE = ['-O1', '-g', '-fsanitize=address,undefined', '-fno-omit-frame-pointer']
@@ -161,7 +163,7 @@ class WakeWordCore(unittest.TestCase):
         end = self.END if end is None else end
         cap = self.CAP if cap is None else cap
         data = ''.join(f'{e}{v}{d}{u}{p}{n}\n' for e, v, d, u, p, n in ticks)
-        ran = subprocess.run([str(self.binary), 'core', str(start), str(end),
+        ran = run_child([str(self.binary), 'core', str(start), str(end),
                               str(cap), str(energy)],
                              input=data.encode(), capture_output=True, env=ENV)
         self.assertEqual(ran.returncode, 0, ran.stderr.decode(errors='replace'))
@@ -302,7 +304,7 @@ class WakeWordCore(unittest.TestCase):
         self.run_ring(cap=4, chunk=4, pushes=1, pops=3)      # pop past empty
 
     def run_energy(self, samples, threshold):
-        ran = subprocess.run([str(self.binary), 'energy', str(threshold)],
+        ran = run_child([str(self.binary), 'energy', str(threshold)],
                              input=(' '.join(map(str, samples))).encode(),
                              capture_output=True, env=ENV)
         self.assertEqual(ran.returncode, 0, ran.stderr.decode(errors='replace'))
@@ -556,7 +558,7 @@ class WakeWordDetector(unittest.TestCase):
             raise AssertionError(result.stdout + result.stderr)
 
     def run_detector(self, lines, sensitivity='default'):
-        ran = subprocess.run([str(self.binary), sensitivity], input='\n'.join(lines) + '\n',
+        ran = run_child([str(self.binary), sensitivity], input='\n'.join(lines) + '\n',
                              capture_output=True, text=True, env=ENV)
         self.assertEqual(ran.returncode, 0, ran.stderr)
         out = ran.stdout.split()

@@ -1091,13 +1091,19 @@ against fakes, with no board or IDF environment required:
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Run one `idf.py build` first: `test_link_discovery` compiles cJSON from
-`managed_components/`, and that directory only exists after a build. Set `CC`
-or `CXX` to change compilers.
+The tests that compile cJSON find it by themselves (`tests/host_cjson.py`):
+`CJSON_SOURCE_DIR` if set, else `managed_components/espressif__cjson/cJSON`
+(any `idf.py build` or `idf.py reconfigure` here fetches it), else the newest
+1.7.x in ESP-IDF's component manager cache. Without one they fail, saying how
+to get it. Set `CC` or `CXX` to change compilers.
 
-The e-ink navigation tests use the pinned FreeInk source: set
-`FREEINK_SOURCE_DIR` to its checkout, or use `managed_components/freeink-sdk`
-from a Sticky configure. CI checks out that exact pin for the host tests.
+The e-ink navigation tests use the pinned FreeInk source (`tests/host_freeink.py`):
+`FREEINK_SOURCE_DIR` if set, else `managed_components/freeink-sdk` from a
+Sticky configure. CI checks out that exact pin for the host tests.
+
+A test that feeds its driver input passes it through a temporary file
+(`tests/host_child.py`): on macOS, feeding it through a pipe can deadlock
+`communicate()`.
 
 Two tests skip quietly when their inputs are missing; check the summary for
 `skipped=`:

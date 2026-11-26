@@ -20,13 +20,11 @@ import tempfile
 import unittest
 
 from test_link_ota import function_source
-from host_cjson import cjson_source
+from host_cjson import cjson_dir, cjson_source
 
 ROOT = Path(__file__).resolve().parents[1]
 # CI supplies pinned upstream sources; local IDF builds already have cJSON.
-JSON = Path(os.environ.get(
-    "CJSON_SOURCE_DIR", ROOT / "managed_components/espressif__cjson/cJSON"
-))
+JSON = cjson_dir()
 
 
 class LinkDiscoveryTest(unittest.TestCase):

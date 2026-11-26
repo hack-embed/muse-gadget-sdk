@@ -22,6 +22,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +38,7 @@ def _cc_command() -> list[str]:
 def _sanitizer_flags(cc: list[str], tmp: Path) -> list[str]:
     probe = tmp / "asan_probe"
     flags = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
-    proc = subprocess.run(
+    proc = run_child(
         [
             *cc,
             "-x",

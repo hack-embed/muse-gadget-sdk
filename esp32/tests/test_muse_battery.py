@@ -28,6 +28,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "muse"))
@@ -134,7 +136,7 @@ class HarnessCase(unittest.TestCase):
     def run_harness_raw(self, *commands: str, binary: Path | None = None) -> list[str]:
         """The lines the commands print, as text; boot's own "@power.saved" in self.booted_with."""
         script = "".join(f"dump\n{c}end\n" if c.startswith("Time since") else c + "\n" for c in commands)
-        proc = subprocess.run([str(binary or self.binary)], input=script, text=True, capture_output=True)
+        proc = run_child([str(binary or self.binary)], input=script, text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
         lines = proc.stdout.splitlines()
         # What boot prints unasked, for a console that takes no commands.

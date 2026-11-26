@@ -27,6 +27,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,7 +64,7 @@ class MarkdownCaptionTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     def run_harness(self, mode: str, text: str, *args: str) -> str:
-        proc = subprocess.run(
+        proc = run_child(
             [str(self.binary), mode, *args], input=text.encode(), capture_output=True,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr.decode())

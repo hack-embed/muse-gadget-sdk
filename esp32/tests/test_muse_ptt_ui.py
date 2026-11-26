@@ -23,6 +23,8 @@ import sys
 import tempfile
 import unittest
 
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
 ROOT = Path(__file__).resolve().parents[1]
 MUSE = ROOT / 'components/muse'
 # Unused functions are dropped at link time. Apple's linker spells that
@@ -467,7 +469,7 @@ class StopWatchControlMapping(unittest.TestCase):
                   'int talk_gpio = TALK_GPIO, speaker_gpio = SPEAKER_GPIO;\n'
                   'struct { const char *talk_button, *speaker_button; struct { int a, x, y; } talk_hint, speaker_hint; } b = {\n'
                   + blocks[1] + '};\n')
-        result = subprocess.run([*shlex.split(os.environ.get('CC', 'cc')), '-E', '-P', '-x', 'c', '-'],
+        result = run_child([*shlex.split(os.environ.get('CC', 'cc')), '-E', '-P', '-x', 'c', '-'],
                                 input=source, capture_output=True, text=True, check=True)
         out = result.stdout
         talk_gpio, speaker_gpio = map(int, re.search(r'int talk_gpio = (\d+), speaker_gpio = (\d+)', out).groups())

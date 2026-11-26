@@ -20,6 +20,8 @@ import subprocess
 import tempfile
 import unittest
 
+from host_child import run_child  # macOS's pipe deadlock on a driver's input: host_child.py
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -45,7 +47,7 @@ class Waveshare185bPower(unittest.TestCase):
             values = defaults | sample
             values["current"] &= 0xffff
             lines.append(" ".join(str(values[key]) for key in defaults))
-        proc = subprocess.run([str(self.binary)], input="\n".join(lines) + "\n",
+        proc = run_child([str(self.binary)], input="\n".join(lines) + "\n",
                               check=True, capture_output=True, text=True)
         return [tuple(map(int, line.split())) for line in proc.stdout.splitlines()]
 
